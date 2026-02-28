@@ -1,14 +1,12 @@
 ---
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
-
 interface Props {
   src: string;
 }
 
 const { src } = Astro.props;
 
-const raw = readFileSync(resolve('src/notebooks', src), 'utf-8');
+const notebooks = import.meta.glob('/src/notebooks/*', { query: '?raw', import: 'default', eager: true });
+const raw = notebooks[`/src/notebooks/${src}`] as string;
 const notebook = JSON.parse(raw);
 
 type Output = {

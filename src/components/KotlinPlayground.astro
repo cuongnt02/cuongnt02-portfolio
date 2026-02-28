@@ -1,14 +1,13 @@
 ---
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
-
 interface Props {
   src: string;
   platform?: string;
 }
 
 const { src, platform = "java" } = Astro.props;
-const code = readFileSync(resolve("src/snippets", src), "utf-8");
+
+const snippets = import.meta.glob('/src/snippets/*', { query: '?raw', import: 'default', eager: true });
+const code = snippets[`/src/snippets/${src}`] as string;
 ---
 
 <pre class="kotlin-code" data-target-platform={platform} theme="darcula">{code}</pre>

@@ -1,17 +1,74 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
 
+const posts = (await getCollection('blog'))
+  .filter(p => !p.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro Page</h1>
-	</body>
-</html>
+<BaseLayout title="That friend on Tuesday afternoon">
+
+  <!-- HERO -->
+  <section class="flex gap-8 items-start mb-16 pb-16 border-b border-terminal-border">
+    <div class="flex-1 min-w-0">
+      <p class="text-terminal-accent text-xs tracking-widest mb-3">// hello, world</p>
+      <h1 class="text-terminal-bright text-2xl leading-snug mb-4">
+        That friend on<br/>Tuesday afternoon
+      </h1>
+      <p class="text-terminal-text text-base leading-relaxed mb-4">
+        It's Tuesday afternoon. I've spent most of it asking an AI for life advice,
+        which is a more modern way of contemplating life. Before that, I asked it what
+        would happen if you combined two completely incompatible things, just because the question occurred to me when I'm bored.
+        Everyday is a completely new conversation, completely new dumb ideas and dreams.
+      </p>
+      <p class="text-terminal-text text-xs leading-relaxed mb-4 italic">
+        <span class="text-terminal-accent not-italic">Claude:</span> "I don't experience emotions. I bring this up now for no particular reason."
+      </p>
+      <p class="text-terminal-text text-base leading-relaxed">
+        Here is where that guy tried to store those thoughts
+      </p>
+      <div class="flex gap-4 mt-6">
+        <a href="/blog" class="text-xs text-terminal-accent border border-terminal-accent px-3 py-1.5 hover:bg-terminal-accent hover:text-terminal-bg transition-all">
+          read the log →
+        </a>
+        <a href="/about" class="text-xs text-terminal-text border border-terminal-dim px-3 py-1.5 hover:border-terminal-text hover:text-terminal-bright transition-all">
+          about me
+        </a>
+      </div>
+    </div>
+
+    <!-- placeholder avatar -->
+    <div class="shrink-0 w-28 h-28 border border-terminal-border bg-terminal-surface flex items-center justify-center text-terminal-muted text-xs text-center leading-relaxed">
+      [ photo<br/>soon ]
+    </div>
+  </section>
+
+  <!-- RECENT POSTS -->
+  <section>
+    <p class="text-xs text-terminal-dim tracking-widest mb-6">// recent posts</p>
+
+    {posts.length === 0 ? (
+      <p class="text-terminal-muted text-sm">no posts yet. check back soon.</p>
+    ) : (
+      <ul class="flex flex-col gap-px">
+        {posts.map(post => (
+          <li>
+            <a
+              href={`/blog/${post.id.replace(/\.(md|mdx)$/, '')}`}
+              class="group flex items-baseline justify-between gap-4 py-3 border-b border-terminal-border hover:border-terminal-muted transition-colors"
+            >
+              <span class="text-sm text-terminal-text group-hover:text-terminal-bright transition-colors truncate">
+                <span class="text-terminal-accent mr-2">›</span>{post.data.title}
+              </span>
+              <span class="shrink-0 text-xs text-terminal-muted">
+                {post.data.date.toISOString().slice(0, 10)}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+</BaseLayout>

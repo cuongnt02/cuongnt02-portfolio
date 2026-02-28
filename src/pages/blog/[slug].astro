@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map(post => ({
+    params: { slug: post.id.replace(/\.(md|mdx)$/, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout title={`${post.data.title} — Tuesday afternoon`} description={post.data.description}>
+
+  <div class="mb-10">
+    <a href="/blog" class="text-xs text-terminal-dim hover:text-terminal-text transition-colors">
+      ← back to log
+    </a>
+  </div>
+
+  <header class="mb-10 pb-8 border-b border-terminal-border">
+    <p class="text-xs text-terminal-accent tracking-widest mb-3">
+      {post.data.date.toISOString().slice(0, 10)}
+    </p>
+    <h1 class="text-terminal-bright text-2xl leading-snug mb-3">
+      {post.data.title}
+    </h1>
+    {post.data.description && (
+      <p class="text-terminal-dim text-sm">{post.data.description}</p>
+    )}
+  </header>
+
+  <article class="prose">
+    <Content />
+  </article>
+
+</BaseLayout>

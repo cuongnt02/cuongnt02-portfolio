@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects'))
+  .filter(p => !p.data.draft);
+---
+
+<BaseLayout title="Projects — Tuesday afternoon">
+  <p class="text-xs text-terminal-accent tracking-widest mb-2">// projects</p>
+  <h1 class="text-terminal-bright text-xl mb-8">things I'm building</h1>
+
+  <ul class="flex flex-col gap-px">
+    {projects.map(p => (
+      <li class="py-4 border-b border-terminal-border">
+        <div class="flex items-baseline justify-between gap-4">
+          <span class="text-terminal-bright text-lg">{p.data.name}</span>
+          <span class={`text-xs px-2 py-0.5 border ${
+            p.data.status === 'active'
+              ? 'border-terminal-accent text-terminal-accent'
+              : 'border-terminal-muted text-terminal-muted'
+          }`}>
+            {p.data.status}
+          </span>
+        </div>
+        <p class="text-terminal-text text-sm mt-2 leading-relaxed">{p.data.description}</p>
+        {p.data.link && (
+          <a href={p.data.link} class="text-xs text-terminal-accent mt-1 inline-block hover:underline">
+            view →
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

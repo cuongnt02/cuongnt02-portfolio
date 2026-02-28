@@ -1,0 +1,35 @@
+---
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+
+interface Props {
+  src: string;
+  platform?: string;
+}
+
+const { src, platform = "java" } = Astro.props;
+const code = readFileSync(resolve("src/snippets", src), "utf-8");
+---
+
+<pre class="kotlin-code" data-target-platform={platform} theme="darcula">{code}</pre>
+
+<script src="https://unpkg.com/kotlin-playground@1" data-selector=".kotlin-code"></script>
+
+<style is:global>
+  .kotlin-playground {
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #1f1f1f !important;
+    margin-bottom: 1.5rem;
+  }
+
+  .kotlin-playground .CodeMirror {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 18px !important;
+    line-height: 1.5 !important;
+  }
+
+  .kotlin-playground .run-button {
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+</style>

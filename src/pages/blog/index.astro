@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+  .filter(p => !p.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Blog — Tuesday afternoon">
+  <p class="text-xs text-terminal-accent tracking-widest mb-2">// blog</p>
+  <h1 class="text-terminal-bright text-xl mb-8">the log</h1>
+
+  {posts.length === 0 ? (
+    <p class="text-terminal-muted text-sm">nothing here yet.</p>
+  ) : (
+    <ul class="flex flex-col gap-px">
+      {posts.map(post => (
+        <li>
+          <a
+            href={`/blog/${post.id.replace(/\.(md|mdx)$/, '')}`}
+            class="group flex items-baseline justify-between gap-4 py-4 border-b border-terminal-border hover:border-terminal-muted transition-colors"
+          >
+            <div class="min-w-0">
+              <span class="text-terminal-accent mr-2 text-xs">›</span>
+              <span class="text-sm text-terminal-text group-hover:text-terminal-bright transition-colors">
+                {post.data.title}
+              </span>
+              {post.data.description && (
+                <p class="text-xs text-terminal-dim mt-1 pl-4">{post.data.description}</p>
+              )}
+            </div>
+            <span class="shrink-0 text-xs text-terminal-muted">
+              {post.data.date.toISOString().slice(0, 10)}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>
